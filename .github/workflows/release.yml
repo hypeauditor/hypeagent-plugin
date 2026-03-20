@@ -1,0 +1,56 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Update plugin.json version
+        run: |
+          cd claude/.claude-plugin
+          jq --arg v "${{ steps.version.outputs.version }}" '.version = $v' plugin.json > plugin.tmp.json
+          mv plugin.tmp.json plugin.json
+
+      - name: Build .plugin file
+        run: |
+          cd claude
+          zip -r ../hypeauditor-marketing.plugin . \
+            -x ".*" \
+            -x "__MACOSX/*"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: hypeauditor-marketing.plugin
+          generate_release_notes: true
+          body: |
+            ## HypeAuditor Marketing Plugin v${{ steps.version.outputs.version }}
+
+            ### Install
+
+            **Cowork (one-click):**
+            Download `hypeauditor-marketing.plugin` below and open it — Claude will install automatically.
+
+            **Claude Code CLI:**
+            ```bash
+            claude plugin add hypeauditor/hypeagent-plugin
+            ```
+
+            **Marketplace:**
+            ```bash
+            claude plugin marketplace add hypeauditor/hypeagent-plugin
+            ```
