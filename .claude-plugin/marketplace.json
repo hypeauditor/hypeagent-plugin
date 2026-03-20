@@ -1,0 +1,13 @@
+{
+  "name": "hypeagent-plugin",
+  "owner": {
+    "name": "HypeAuditor"
+  },
+  "plugins": [
+    {
+      "name": "hypeauditor-marketing",
+      "source": "./claude",
+      "description": "AI agent for creators and social media, powered by HypeAuditor analytics. Discover and vet influencers, analyze any account, detect fraud, track brand mentions and hashtags, monitor competitors, plan campaigns, estimate pricing, and craft outreach — across Instagram, YouTube, and TikTok."
+    }
+  ]
+}

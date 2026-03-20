@@ -1,0 +1,9 @@
+{
+  "name": "hypeauditor-marketing",
+  "version": "0.1.0",
+  "description": "AI agent for creators and social media, powered by HypeAuditor — discover influencers, analyze accounts, detect fraud, track mentions and hashtags, monitor competitors, plan campaigns, and craft outreach across Instagram, YouTube, and TikTok.",
+  "author": {
+    "name": "HypeAuditor"
+  },
+  "keywords": ["influencer", "marketing", "hypeauditor", "instagram", "youtube", "tiktok", "creator", "analytics", "social media", "ai agent"]
+}
