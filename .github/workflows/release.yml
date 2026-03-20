@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+      - '[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. 0.1.0 or v0.2.0)'
+        required: true
 
 permissions:
   contents: write
@@ -14,10 +20,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
-      - name: Extract version from tag
+      - name: Determine version
         id: version
-        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+        run: |
+          RAW_TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          # Strip leading 'v' if present
+          VERSION="${RAW_TAG#v}"
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "tag=${RAW_TAG}" >> $GITHUB_OUTPUT
 
       - name: Update plugin.json version
         run: |
@@ -35,6 +48,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
           files: hypeauditor-marketing.plugin
           generate_release_notes: true
           body: |
@@ -42,15 +56,20 @@ jobs:
 
             ### Install
 
-            **Cowork (one-click):**
-            Download `hypeauditor-marketing.plugin` below and open it — Claude will install automatically.
+            **Claude Desktop / Cowork (one-click):**
+            Download `hypeauditor-marketing.plugin` below and open it.
+
+            **MCP Server (any AI client):**
+            ```
+            https://mcp.hypeagent.io/mcp
+            ```
 
             **Claude Code CLI:**
             ```bash
-            claude plugin add hypeauditor/hypeagent-plugin
+            claude mcp add hypeauditor --transport http https://mcp.hypeagent.io/mcp
             ```
 
-            **Marketplace:**
+            **Plugin Marketplace:**
             ```bash
             claude plugin marketplace add hypeauditor/hypeagent-plugin
             ```
