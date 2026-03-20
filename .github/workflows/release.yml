@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release (e.g. 0.1.0 or v0.2.0)'
+        description: 'Version to release (e.g. 0.1.1)'
         required: true
 
 permissions:
@@ -20,17 +20,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Determine version
         id: version
         run: |
-          RAW_TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          # Strip leading 'v' if present
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            RAW_TAG="${{ github.event.inputs.tag }}"
+          else
+            RAW_TAG="${GITHUB_REF_NAME}"
+          fi
           VERSION="${RAW_TAG#v}"
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "tag=${RAW_TAG}" >> $GITHUB_OUTPUT
+          echo "tag=${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Update plugin.json version
         run: |
@@ -42,7 +43,8 @@ jobs:
         run: |
           cd claude
           zip -r ../hypeauditor-marketing.plugin . \
-            -x ".*" \
+            -x ".git/*" \
+            -x ".DS_Store" \
             -x "__MACOSX/*"
 
       - name: Create GitHub Release
@@ -51,6 +53,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           files: hypeauditor-marketing.plugin
           generate_release_notes: true
+          make_latest: true
           body: |
             ## HypeAuditor Marketing Plugin v${{ steps.version.outputs.version }}
 
